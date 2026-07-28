@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Générateur aléatoire de prompts de conversation en français.">
+  <title>Prompt aléatoire en français</title>
+  <style>
+    :root {
+      --background: #f4f6fb;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --primary: #3157d5;
+      --primary-dark: #2445b3;
+      --border: #dfe4ee;
+      --shadow: 0 18px 45px rgba(23, 32, 51, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #eef2ff 0%, var(--background) 45%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .page-header {
+      padding: 56px 20px 30px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.15;
+    }
+
+    .page-header p {
+      max-width: 680px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    main {
+      width: min(100% - 32px, 820px);
+      margin: 0 auto;
+      padding-bottom: 60px;
+    }
+
+    .generator {
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .prompt-card {
+      display: none;
+      margin: 0 0 24px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #f8faff;
+      text-align: left;
+    }
+
+    .prompt-card.visible {
+      display: block;
+      animation: fadeIn 220ms ease;
+    }
+
+    .prompt-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 46px;
+      height: 34px;
+      margin-bottom: 14px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #e9eeff;
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .prompt-text {
+      margin: 0;
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+    }
+
+    .placeholder {
+      margin: 0 0 24px;
+      padding: 30px 20px;
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+      color: var(--muted);
+      background: #fbfcff;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      min-height: 48px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .random-button {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .random-button:hover {
+      background: var(--primary-dark);
+    }
+
+    .copy-button {
+      display: none;
+      background: #edf0f7;
+      color: var(--text);
+    }
+
+    .copy-button.visible {
+      display: inline-block;
+    }
+
+    .count {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page-header {
+        padding-top: 38px;
+      }
+
+      main {
+        width: min(100% - 20px, 820px);
+      }
+
+      .generator {
+        padding: 20px;
+      }
+
+      .prompt-card {
+        padding: 22px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <h1>Juin Prompt aléatoire</h1>
+    <p>Cliquez sur le bouton pour sélectionner au hasard une situation de conversation en français.</p>
+  </header>
+
+  <main>
+    <section class="generator" aria-live="polite">
+      <div id="placeholder" class="placeholder">
+        Aucun prompt n’a encore été sélectionné.
+      </div>
+
+      <article id="promptCard" class="prompt-card">
+        <span id="promptNumber" class="prompt-number"></span>
+        <p id="promptText" class="prompt-text"></p>
+      </article>
+
+      <div class="actions">
+        <button id="randomButton" class="random-button" type="button">
+          Choisir un prompt au hasard
+        </button>
+        <button id="copyButton" class="copy-button" type="button">
+          Copier le prompt
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const prompts = [
+      "Je suis votre collègue. J’organise des courses à pied en groupe. Vous êtes intéressé(e). Vous me posez des questions pour obtenir des informations (lieux, horaires, équipements, etc.).",
+      "Je travaille au service des loisirs de la ville où vous venez d’emménager. Vous souhaitez commencer une activité pour rencontrer de nouvelles personnes. Vous me posez des questions sur les différentes possibilités (type d’activités, horaires, public, etc.).",
+      "Je travaille dans un restaurant. Vous souhaitez fêter un anniversaire avec toute votre famille dans ce restaurant. Vous me posez des questions sur l’organisation (nombre de personnes, menus proposés, prix, etc.).",
+      "Je travaille dans une boutique de téléphonie mobile. Vous souhaitez acheter un premier téléphone à un enfant. Vous me posez des questions sur les différentes formules (type de téléphone, accessoires, tarifs, etc.).",
+      "Je travaille à l’accueil d’un parc d’attractions. Vous souhaitez visiter ce parc. Vous me posez des questions sur ce lieu (tarifs, horaires, activités, etc.).",
+      "Je suis votre ami(e). Je souhaite organiser une sortie en famille dimanche prochain. Vous voulez m’aider et vous me posez des questions pour préparer cette sortie (lieu, activités, budget, transports, etc.).",
+      "Je suis votre ami(e) et je vis au Canada. Vous allez bientôt vous y installer. Vous me posez des questions sur les transports (types de moyens, prix, fréquence, rapidité, etc.).",
+      "Je suis votre voisin(e). J’ai affiché une annonce dans l’immeuble pour vendre un meuble. Vous êtes intéressé(e) et vous me posez des questions pour obtenir des informations (état, prix, livraison, date, etc.).",
+      "Vous venez d’arriver au Canada. Je suis un(e) ami(e) et je vous héberge temporairement. Vous me demandez des conseils pour chercher et louer un appartement (loyer, quartiers, démarches, etc.).",
+      "Vous séjournez à l’hôtel pour quelques jours. Je travaille à l’accueil. Vous me posez des questions pour organiser votre séjour (petit-déjeuner, Internet, transports, activités, etc.).",
+      "Je suis un(e) employé(e) de la mairie de votre ville. Vous souhaitez organiser votre anniversaire et vous voulez louer la salle des fêtes de la mairie. Vous me posez des questions sur la salle (réservation, tarifs, matériel, etc.).",
+      "Je suis votre ami(e). Je suis membre d’une association québécoise qui aide les personnes âgées vivant seules. Cette association vous intéresse. Vous me posez des questions pour vous informer (les membres, les actions menées, le public cible, le financement, etc.).",
+      "Je suis votre voisin(e), je veux vous inviter à une fête organisée pour les habitants de l’immeuble. Vous venez d’emménager dans l’immeuble. Vous me posez des questions pour mieux connaître l’événement (horaires, préparation, lieu, etc.).",
+      "Nous sommes ami(e)s. Je vous prête mon logement pour les vacances. Vous me posez des questions concernant votre séjour (équipement, activités à proximité, tâches à effectuer, etc.).",
+      "Vous venez d’arriver au Québec. Vous cherchez un logement. Je cherche un colocataire. Vous êtes intéressé(e). Vous me posez des questions sur l’appartement (superficie, quartier, loyer...) et les règles à respecter.",
+      "Je suis votre ami(e) québécois(e) et nous ne nous sommes pas vus depuis longtemps. Vous prenez de mes nouvelles et vous me posez des questions sur ma vie quotidienne (loisirs, famille, travail, etc.).",
+      "Je suis votre ami(e). Je dois poster un paquet mais je ne peux pas y aller. Je vous demande de l’aide. Vous me posez des questions pour décider si vous pouvez me rendre ce service (délai, volume, durée, etc.).",
+      "Je suis votre ami(e). Je vous invite à l’anniversaire de ma sœur. Vous me posez des questions sur elle pour savoir quel cadeau lui offrir (goûts, activités, personnalité, etc.).",
+      "Je suis votre ami(e). Vous voulez regarder une série télévisée. Vous ne savez pas laquelle choisir. Vous me posez des questions pour choisir une série à regarder (types de séries, acteurs, chaînes, etc.).",
+      "Vous venez d’arriver au Québec. Je suis votre collègue. Vous avez envie de rencontrer des gens. Vous me posez des questions pour savoir où et comment rencontrer de nouvelles personnes (activités, associations, lieux de convivialité, etc.).",
+      "Je suis un(e) ami(e) canadien(ne), je travaille dans un cinéma. Vous êtes en vacances au Canada, vous souhaitez aller voir un film. Vous m’interrogez pour faire votre choix (types de film, horaires, tarifs, etc.).",
+      "Je suis un(e) ami(e) canadien(ne), je viens de passer des vacances formidables au bord de la mer. Vous aimeriez faire la même chose. Vous me posez des questions sur ce séjour (lieu, activités, tarifs, etc.).",
+      "Je suis un(e) ami(e) francophone. Vous devez écrire un article pour présenter un livre dans la revue de votre association littéraire. Vous cherchez des idées. Vous m’interrogez sur mes lectures récentes.",
+      "Je suis un(e) ami(e). J’ai participé à un jeu organisé par une chaîne de télévision. Vous m’interrogez sur mon expérience (conditions d’inscription, contenus, intérêt, etc.) pour décider si vous voulez participer à ce jeu.",
+      "Je suis un(e) employé(e) de l’agence de transports en commun de la ville. C’est votre première visite. Vous m’interrogez pour savoir comment fonctionnent les transports en commun ici (type de transports, tarifs, horaires, etc.). [L’examinateur indique au candidat de quelle ville il s’agit.]",
+      "Je suis un(e) ami(e) québécois(e). Vous allez vous installer au Québec. Vous me posez des questions sur les habitudes alimentaires des Québécois (nombre de repas, horaires, plats typiques, etc.).",
+      "Je suis votre ami(e). Je vends des objets que je n’utilise plus sur Internet. Vous souhaitez faire la même chose. Vous me posez des questions pour avoir plus d’informations (type de site, types d’objets, modalités, etc.).",
+      "Je suis votre voisin(e). Je participe à l’organisation d’un festival culturel dans notre ville. Vous me proposez votre aide. Vous me posez des questions sur l’organisation du festival (préparation, lieux, horaires, etc.).",
+      "Je suis votre voisin(e). Vous allez vous occuper de ma maison pendant mon absence. Vous me posez des questions pour savoir ce que vous devrez faire (durée de l’absence, types de services, informations utiles, etc.).",
+      "Je travaille dans une entreprise de services aux particuliers. Vous avez besoin de faire de petits travaux chez vous. Vous me posez des questions pour obtenir des informations (services proposés, tarifs, organisation, etc.).",
+      "Je suis votre voisin(e), je vous ai invité(e) à une soirée entre voisins lundi prochain. Vous avez emménagé dans l’immeuble il y a peu de temps, vous me demandez plus d’informations (horaire, plat à apporter, ambiance, etc.) sur la soirée.",
+      "Je suis votre professeur(e) de français. Vous voulez perfectionner votre français, vous voulez progresser rapidement. Vous me demandez des conseils (actions, moyens, pratique, etc.).",
+      "Je suis un(e) employé(e) du centre culturel de la ville. Vous voulez faire une activité artistique (musique, dessin, théâtre, danse, etc.). Vous allez dans le centre culturel. Vous me demandez des informations (horaires, activités, tarifs, etc.).",
+      "Je suis un(e) ami(e) francophone. Vous voulez vous promener dans ma ville. Demandez-moi des informations sur des endroits sympathiques à visiter (lieux, activités, prix, etc.).",
+      "Je suis un(e) ami(e) francophone. Vous séjournez dans ma ville. Vous souhaitez avoir une activité bénévole (c’est-à-dire une activité non rémunérée). Vous m’interrogez sur les possibilités (type d’action, type d’organisme, public concerné, etc.). [L’examinateur indique au candidat de quelle ville il s’agit.]",
+      "Je suis votre ami(e). Je prends des cours de sport à la maison avec un entraîneur personnel. Vous êtes intéressé(e). Vous me posez des questions sur ces cours (horaires, tarifs, exercices, etc.).",
+      "Je suis votre ami(e). Je vends souvent mes anciennes affaires (vêtements, livres, objets, etc.) sur Internet. Vous êtes intéressé(e). Vous me posez des questions pour savoir comment faire (sites, produits, prix, etc.).",
+      "Je suis votre ami(e). J’ai participé à un concours de cuisine. Vous êtes intéressé(e). Vous me posez des questions pour avoir plus d’informations (inscription, organisation, cadeaux, etc.).",
+      "Je suis votre ami(e). Mon fils a participé à un camp de vacances pendant une semaine. Vous êtes intéressé(e) et vous me posez des questions sur ce type de séjours pour enfants (tarifs, lieux, activités, etc.).",
+      "Je suis votre collègue. Je viens travailler en voiture. Je propose du covoiturage. Vous êtes intéressé(e). Vous me posez des questions (prix, participants, trajet, etc.).",
+      "Je loue des chambres d’hôtes pour les touristes. Vous souhaitez réserver une chambre dans mon gîte. Vous me posez des questions pour avoir plus d’informations (lieu, tarifs, services, etc.).",
+      "Je suis votre ami(e). J’ai un magasin. J’ai besoin d’un vendeur ou d’une vendeuse. Vous cherchez du travail. Vous me posez des questions sur le poste proposé (tâches, horaires, salaire, etc.).",
+      "Je travaille dans un grand centre sportif. Vous souhaitez faire une activité sportive. Vous me posez des questions pour avoir des informations et faire votre choix (type d’activités, tarifs, horaires, etc.).",
+      "Je travaille dans un magasin. Vous voulez acheter un ordinateur. Vous me posez des questions sur les produits disponibles (prix, taille, utilisation, etc.).",
+      "Je travaille à l’office de tourisme de votre ville. Vous cherchez des informations sur les prochains événements culturels. Vous me posez des questions (activités, dates, prix, etc.).",
+      "Au Québec, vous souhaitez entrer en contact avec des personnes venant de votre pays d’origine. Vous me demandez conseil, je travaille au bureau d’arrondissement de la ville. Posez-moi des questions (structures d’accueil, activités, lieux, etc.).",
+      "Je suis votre ami(e), je vis au Québec. Vous allez bientôt vous installer dans ma ville. Vous me posez des questions pour mieux la connaître (loisirs, transports, commerces, lieux préférés, etc.).",
+      "Je suis votre ami(e). Pendant une semaine, vous allez recevoir vos neveux et nièces qui ont entre 8 et 15 ans. Vous n’avez pas l’habitude des enfants. Vous me demandez des conseils pour organiser votre semaine avec eux (visites, activités, vie quotidienne, etc.).",
+      "Nous ne nous connaissons pas. Je vends une bicyclette à assistance électrique. Vous me posez des questions pour avoir des informations sur la bicyclette (état, fonctionnement, prix, etc.).",
+      "Pour la première fois, vous partez skier avec des amis. Vous savez que le ski est mon sport préféré. Posez-moi des questions sur les lieux, l’équipement à prévoir, les tarifs, l’hébergement, etc.",
+      "Je suis votre professeur de français. Vous allez passer le prochain Nouvel An en France. Vous vous demandez comment les Français célèbrent cette fête. Vous me posez des questions pour vous faire une idée (lieux, activités, plats, etc.).",
+      "Je suis un (une) de vos collègues, je fais régulièrement du sport dans une salle proche de notre entreprise. Cela vous intéresse. Vous me posez des questions sur la salle (activités sportives proposées, les tarifs, les horaires, etc.).",
+      "Je suis un(e) ami(e) français(e). Votre professeur de français vous a demandé de faire un petit exposé sur le mariage pour comparer les habitudes dans votre pays et en France. Vous m’interrogez sur le mariage en France.",
+      "Je suis un(e) ami(e). Je travaille dans une entreprise française. Vous souhaitez travailler en France. Vous m’interrogez sur mon expérience (formation, activités, relations, conditions de travail, etc.).",
+      "Je suis votre voisin(e). Vous avez accepté de garder mon enfant une journée pour me rendre service. Vous me demandez des informations sur mon enfant (activités préférées, habitudes, repas, etc.)."
+    ];
+
+    const randomButton = document.getElementById("randomButton");
+    const copyButton = document.getElementById("copyButton");
+    const promptCard = document.getElementById("promptCard");
+    const promptNumber = document.getElementById("promptNumber");
+    const promptText = document.getElementById("promptText");
+    const placeholder = document.getElementById("placeholder");
+
+    let selectedPrompt = "";
+    let lastIndex = -1;
+
+    function chooseRandomPrompt() {
+      let randomIndex;
+
+      do {
+        randomIndex = Math.floor(Math.random() * prompts.length);
+      } while (prompts.length > 1 && randomIndex === lastIndex);
+
+      lastIndex = randomIndex;
+      selectedPrompt = prompts[randomIndex];
+
+      promptNumber.textContent = `Prompt ${randomIndex + 1}`;
+      promptText.textContent = selectedPrompt;
+
+      placeholder.style.display = "none";
+      promptCard.classList.remove("visible");
+      void promptCard.offsetWidth;
+      promptCard.classList.add("visible");
+      copyButton.classList.add("visible");
+
+      randomButton.textContent = "Choisir un autre prompt";
+    }
+
+    async function copySelectedPrompt() {
+      if (!selectedPrompt) return;
+
+      const originalText = copyButton.textContent;
+
+      try {
+        await navigator.clipboard.writeText(selectedPrompt);
+        copyButton.textContent = "Copié !";
+      } catch (error) {
+        copyButton.textContent = "Impossible de copier";
+      }
+
+      window.setTimeout(() => {
+        copyButton.textContent = originalText;
+      }, 1400);
+    }
+
+    randomButton.addEventListener("click", chooseRandomPrompt);
+    copyButton.addEventListener("click", copySelectedPrompt);
+  </script>
+</body>
+</html>
